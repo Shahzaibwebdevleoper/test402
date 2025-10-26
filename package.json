@@ -1,0 +1,33 @@
+{
+  "name": "spx402-token-mint",
+  "version": "1.0.0",
+  "description": "SPX402 Token Minting Application - Real Blockchain Token Minting",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'Static site - no build needed'",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": [
+    "solana",
+    "blockchain",
+    "token",
+    "minting",
+    "spx402",
+    "crypto",
+    "web3"
+  ],
+  "author": "SPX402 Token Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/spx402-token-mint"
+  },
+  "homepage": "https://your-project.vercel.app",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "vercel": {
+    "outputDirectory": "."
+  }
+}

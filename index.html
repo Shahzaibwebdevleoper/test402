@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPX402 Token Mint</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@solana/spl-token@0.3.9/lib/index.iife.min.js"></script>
+    <style>
+        /* Fallback inline CSS to ensure content is visible */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mint-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        .token-info h2, .wallet-section h3, .mint-section h3, .transaction-section h3 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .info-item label {
+            font-weight: 600;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        .info-item span {
+            font-family: 'Courier New', monospace;
+            background: #f7fafc;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            word-break: break-all;
+            font-size: 0.85rem;
+        }
+        .wallet-section, .mint-section, .transaction-section {
+            margin-bottom: 30px;
+        }
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .wallet-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+        .wallet-status.connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .wallet-status.disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .wallet-address {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .wallet-address label {
+            display: block;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        .wallet-address span {
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            color: #2d3748;
+        }
+        .mint-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .amount-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .amount-input label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .amount-input input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .amount-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .payment-info {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin: 15px 0;
+        }
+        .payment-amount, .payment-method {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .payment-amount:last-child, .payment-method:last-child {
+            margin-bottom: 0;
+        }
+        .payment-amount label, .payment-method label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .payment-value {
+            font-weight: 700;
+            color: #22543d;
+            font-size: 1.1rem;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 48px;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .btn-mint {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            font-size: 1.1rem;
+            padding: 16px 32px;
+        }
+        .btn-mint:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+        }
+        .transaction-status {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+        }
+        .status-message {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        .status-message.success {
+            color: #22543d;
+        }
+        .status-message.error {
+            color: #742a2a;
+        }
+        .status-message.loading {
+            color: #2b6cb0;
+        }
+        .transaction-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .detail-item {
+            margin-bottom: 15px;
+        }
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+        .detail-item label {
+            display: block;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        .tx-link {
+            color: #667eea;
+            text-decoration: none;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            .mint-card {
+                padding: 20px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .wallet-info {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SPX402 Token Mint</h1>
+            <p>Mint your SPX402 tokens using Solana blockchain</p>
+        </header>
+
+        <main>
+            <div class="mint-card">
+                <div class="token-info">
+                    <h2>Token Information</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Name:</label>
+                            <span id="token-name">SPX402</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Symbol:</label>
+                            <span id="token-symbol">SPX402</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Mint Address:</label>
+                            <span id="mint-address">••••••••••••••••••••••••••••••••••••••••</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Update Authority:</label>
+                            <span id="update-authority">••••••••••••••••••••••••••••••••••••••••</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wallet-section">
+                    <h3>Wallet Connection</h3>
+                    <div class="wallet-info">
+                        <div id="wallet-status" class="wallet-status disconnected">
+                            <span class="status-indicator"></span>
+                            <span class="status-text">Not Connected</span>
+                        </div>
+                        <button id="connect-wallet" class="btn btn-primary">Connect Wallet</button>
+                    </div>
+                    <div id="wallet-address" class="wallet-address" style="display: none;">
+                        <label>Connected Address:</label>
+                        <span id="connected-address"></span>
+                    </div>
+                </div>
+
+                <div class="mint-section">
+                    <h3>Mint Tokens</h3>
+                    <div class="mint-controls">
+                        <div class="amount-input">
+                            <label for="mint-amount">Amount to Mint:</label>
+                            <input type="number" id="mint-amount" min="1" value="1" placeholder="Enter amount">
+                            <small style="color: #718096; font-size: 0.85rem; margin-top: 5px;">
+                                1 unit = 10,000 SPX402 tokens
+                            </small>
+                        </div>
+                        <div class="payment-info">
+                            <div class="payment-amount">
+                                <label>Payment Required:</label>
+                                <span class="payment-value">$1.00 USD</span>
+                            </div>
+                            <div class="payment-method">
+                                <label>Payment Method:</label>
+                                <span>Solana (SOL)</span>
+                            </div>
+                        </div>
+                        <button id="mint-tokens" class="btn btn-mint" disabled>
+                            <span class="btn-text">Mint Tokens</span>
+                            <span class="btn-loading" style="display: none;">Minting...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="transaction-section">
+                    <h3>Transaction Status</h3>
+                    <div id="transaction-status" class="transaction-status">
+                        <div class="status-message">Ready to mint</div>
+                    </div>
+                    <div id="transaction-details" class="transaction-details" style="display: none;">
+                        <div class="detail-item">
+                            <label>Transaction Signature:</label>
+                            <a id="tx-signature" href="#" target="_blank" class="tx-link"></a>
+                        </div>
+                        <div class="detail-item">
+                            <label>Status:</label>
+                            <span id="tx-status"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Solana Blockchain</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
