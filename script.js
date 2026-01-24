@@ -53,8 +53,8 @@ document.addEventListener('DOMContentLoaded', async function() {
             await waitForLibraries();
             console.log('Solana libraries loaded successfully');
         } catch (error) {
-            console.log('Solana libraries failed to load, using fallback mode');
-            showError('⚠️ Libraries not loaded - This is a demo version. For real minting, deploy to Netlify.');
+            console.log('Solana libraries failed to load, using demo mode');
+            showError('⚠️ Libraries not loaded - This is a demo version. For real minting, deploy to Vercel.');
         }
         initializeApp();
     } catch (error) {
@@ -246,7 +246,7 @@ async function mintTokens() {
 
     // Check if libraries are loaded for real blockchain functionality
     if (!connection || typeof solanaWeb3 === 'undefined' || typeof splToken === 'undefined') {
-        showError('⚠️ Real blockchain libraries not loaded. This is demo mode. Deploy to Netlify for real minting.');
+        showError('⚠️ Real blockchain libraries not loaded. This is demo mode. Deploy to Vercel for real minting.');
         return;
     }
 
